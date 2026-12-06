@@ -5,7 +5,7 @@ on:
 
 jobs:
   test:
-    name: LoopTests and LoopKitTests
+    name: LoopTests, LoopKitTests and OmniTests
     runs-on: xcode-27
     permissions:
       contents: read
@@ -46,6 +46,7 @@ jobs:
             -destination "id=${{ steps.simulator.outputs.udid }}" \
             -only-testing:LoopTests \
             -only-testing:LoopKitTests \
+            -only-testing:OmniTests \
             -resultBundlePath TestResults.xcresult \
             | tee testlog.txt
 
