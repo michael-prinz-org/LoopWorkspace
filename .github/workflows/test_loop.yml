@@ -67,14 +67,34 @@ jobs:
           xcrun simctl boot "${{ steps.simulator.outputs.udid }}" || true
           xcrun simctl bootstatus "${{ steps.simulator.outputs.udid }}" -b
 
+      # After booting, the simulator renders its lock screen posters: CollectionsPoster, ClockPosterExtension and
+      # MercuryPosterExtension took about 85 % CPU each (load average 150) when the tests started, and a test waiting
+      # on LoopDataManager's utility queue ran out of time. Wait until no simulator process is busy; stop the poster
+      # extensions if they are still busy after 3 minutes.
+      - name: Wait for the simulator to go idle
+        run: |
+          busy() { ps -Ao pcpu=,comm= | awk '/CoreSimulator/ && $1 > 20'; }
+          idle=0
+          for i in $(seq 1 36); do
+            n=$(busy | wc -l | tr -d ' ')
+            echo "$(date -u +%H:%M:%S) busy simulator processes: $n, load $(sysctl -n vm.loadavg)"
+            if [ "$n" = 0 ]; then idle=$((idle + 1)); else idle=0; fi
+            [ $idle -ge 3 ] && exit 0
+            sleep 5
+          done
+          echo "::warning::Simulator still busy after 3 minutes; stopping its poster extensions"
+          busy | sed -E 's#/.*/##'
+          pkill -f 'Poster' || true
+
       # runner-load.txt records the busiest processes every 10 s, to find the cause if a test still runs out of time.
       - name: Run tests
         run: |
           set -o pipefail
           (
+            set +e +o pipefail
             while true; do
               echo "=== $(date -u +%H:%M:%S) load: $(sysctl -n vm.loadavg)"
-              ps -Ao pcpu,pmem,comm -r | head -8
+              ps -Ao pcpu,pmem,comm -r | sed -n '1,8p' | sed -E 's#/.*/##'
               sleep 10
             done
           ) > runner-load.txt 2>&1 &
