@@ -13,6 +13,11 @@ jobs:
       - name: Select Xcode version
         run: "sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer"
 
+      # Spotlight indexes the gigabytes the build writes while the tests run. The runner then stalls for
+      # tens of seconds, and tests that wait for Core Data or the loop run out of time.
+      - name: Turn off Spotlight indexing
+        run: sudo mdutil -a -i off || echo "::warning::Could not turn off Spotlight indexing"
+
       - name: Checkout Repo for testing
         uses: actions/checkout@v5
         with:
@@ -56,9 +61,23 @@ jobs:
           }
           build_for_testing || { echo "::warning::Build for testing failed; building once more"; build_for_testing; }
 
+      # Otherwise the simulator boots with the first test and does its first-boot work while the tests run.
+      - name: Boot simulator
+        run: |
+          xcrun simctl boot "${{ steps.simulator.outputs.udid }}" || true
+          xcrun simctl bootstatus "${{ steps.simulator.outputs.udid }}" -b
+
+      # runner-load.txt records the busiest processes every 10 s, to find the cause if a test still runs out of time.
       - name: Run tests
         run: |
           set -o pipefail
+          (
+            while true; do
+              echo "=== $(date -u +%H:%M:%S) load: $(sysctl -n vm.loadavg)"
+              ps -Ao pcpu,pmem,comm -r | head -8
+              sleep 10
+            done
+          ) > runner-load.txt 2>&1 &
           xcodebuild test-without-building \
             -workspace LoopWorkspace.xcworkspace \
             -scheme LoopWorkspace \
@@ -77,3 +96,4 @@ jobs:
           path: |
             TestResults.xcresult
             testlog.txt
+            runner-load.txt
