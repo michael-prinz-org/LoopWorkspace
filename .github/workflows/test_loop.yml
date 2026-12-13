@@ -37,10 +37,29 @@ jobs:
           fi
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
+      # Loop's "Install Plugins" script copies the built plugins into the app, but the Loop target does not
+      # depend on the plugin targets: in a parallel build it can copy a plugin before its Info.plist exists
+      # ("Framework ... did not contain an Info.plist"). The script runs on every build, so a second,
+      # incremental build copies the finished plugins.
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          build_for_testing() {
+            xcodebuild build-for-testing \
+              -workspace LoopWorkspace.xcworkspace \
+              -scheme LoopWorkspace \
+              -destination "id=${{ steps.simulator.outputs.udid }}" \
+              -only-testing:LoopTests \
+              -only-testing:LoopKitTests \
+              -only-testing:OmniTests \
+              | tee -a testlog.txt
+          }
+          build_for_testing || { echo "::warning::Build for testing failed; building once more"; build_for_testing; }
+
       - name: Run tests
         run: |
           set -o pipefail
-          xcodebuild test \
+          xcodebuild test-without-building \
             -workspace LoopWorkspace.xcworkspace \
             -scheme LoopWorkspace \
             -destination "id=${{ steps.simulator.outputs.udid }}" \
@@ -48,7 +67,7 @@ jobs:
             -only-testing:LoopKitTests \
             -only-testing:OmniTests \
             -resultBundlePath TestResults.xcresult \
-            | tee testlog.txt
+            | tee -a testlog.txt
 
       - name: Upload test results
         if: always()
