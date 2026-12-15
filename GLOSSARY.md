@@ -13,7 +13,7 @@ A **loop cycle** that updates prediction and recommendation but neither contacts
 _Avoid_: dry run, preview loop
 
 **Loop completion**:
-A **loop cycle** that ended without error, whether or not it was a **display-only cycle**.
+A **loop cycle** that ended without error, whether or not it was a **display-only cycle**. In closed loop, after a failed **pod communication**, only a cycle that enacts a dose counts, until a **pod communication** succeeds again.
 
 **Loop ring**:
 The status-screen indicator of the age of the last **loop completion**, coloured by **freshness**.
