@@ -59,8 +59,11 @@ How soon a recommended **automatic dose** must reach the pod: **urgent dose**, c
 An **automatic dose** that reduces insulin (a suspend, or stopping a temp basal above scheduled basal) and so is sent at once, regardless of the **pod communication interval**.
 
 **Lost insulin**:
-Insulin the pod delivered that never arrived, e.g. through a leaking cannula. The user or the automatic booking books it, dated at the time of the leak, and Loop leaves it out of insulin on board and insulin effects (ADR 0002).
+Insulin the pod delivered that never arrived, e.g. through a leaking cannula. The user or the automatic booking books it; Loop subtracts it at the times it was delivered and so leaves it out of insulin on board and insulin effects (ADR 0002).
 _Avoid_: fake carbs (the workaround it replaces), leaked bolus
+
+**Candidate dose**:
+A dose the pod delivered from three hours before an unexplained rise until now, which a leak since then could have swallowed. **Lost insulin** is taken off the candidate doses, youngest first.
 
 **Dynamic ISF**:
 An insulin sensitivity derived from current glucose and total daily dose, after Trio's oref algorithm, used in place of the profile's fixed sensitivity.
