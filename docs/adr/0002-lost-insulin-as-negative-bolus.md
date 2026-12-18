@@ -1,0 +1,13 @@
+# Lost insulin is a negative bolus outside the pump's records
+
+When insulin leaks at the pod site, Loop still counts it as active insulin and holds back. The fork lets the user, or an automatic booking from the insulin effect monitor's estimate, book **lost insulin**: units the pod delivered that never arrived, dated at the time of the leak. Loop subtracts each entry as a negative bolus from the doses it computes insulin on board and insulin effects from, so it doses for the missing insulin by itself (issue #3). The entries live in their own store in Loop, not in DoseStore: the pump's records, Apple Health and remote uploads stay what the pod reported. A wrapper (`LostInsulinAdjustedDoseStore`) adds them for everything that computes insulin on board or insulin effects: the loop cycle, the forecast and recommendations, the status charts, carb absorption, the statistics and the Therapy Optimizer. LoopAlgorithm, which is upstream, stays unchanged: its insulin math is linear in a dose's volume, so a negative bolus lowers insulin on board by its remaining share and takes its effect out of the insulin effect history.
+
+## Consequences
+
+- An entry is dated at the leak, not at booking. The part that would already have acted shows in current glucose, and Loop corrects that as usual. Only the part still to act is taken out of insulin on board. Booking the whole amount "now" would be too little or too much, depending on how old the leak is.
+- Retrospective correction, the monitor and dynamic carb absorption see the corrected insulin effect history. Once the loss is booked, the monitor calms down, so it does not suggest the same loss twice.
+- Lower insulin on board also raises the headroom under the maximum active insulin limit. This is intended.
+- Booking never contacts the pod (ADR 0001). After a manual booking, the bolus screen opens, and a bolus the user delivers goes to the pod at once. The higher dose that follows an automatic booking waits for the next pod communication interval.
+- Hard caps: an entry is at most the insulin delivered from 3 hours before the leak until now, less loss already booked then, and at most the maximum bolus. Automatic booking adds configurable limits on top: per booking, per period, minimum interval and a glucose threshold. It also requires the monitor's highest level, which allows at most 5 g of carbs on board, and it is off by default.
+- Nightscout gets no note of an entry. It sees the net insulin on board through the dosing decisions. A note would need a change to NightscoutService, which is upstream.
+- The watch computes nothing with lost insulin. It shows the phone's insulin on board.
