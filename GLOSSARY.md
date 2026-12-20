@@ -63,7 +63,7 @@ Insulin the pod delivered that never arrived, e.g. through a leaking cannula. Th
 _Avoid_: fake carbs (the workaround it replaces), leaked bolus
 
 **Candidate dose**:
-A dose the pod delivered from three hours before an unexplained rise until now, which a leak since then could have swallowed. **Lost insulin** is taken off the candidate doses, youngest first.
+A dose the pod delivered from three hours before an unexplained rise until now, which a leak since then could have swallowed. **Lost insulin** is taken off the candidate doses, youngest first. Insulin that has shown less than 5 % of its effect is no candidate: nothing has been observed about it yet, and booking it would cancel a correction just given.
 
 **Dynamic ISF**:
 An insulin sensitivity derived from current glucose and total daily dose, after Trio's oref algorithm, used in place of the profile's fixed sensitivity.
