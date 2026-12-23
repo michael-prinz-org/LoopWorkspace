@@ -66,7 +66,7 @@ _Avoid_: fake carbs (the workaround it replaces), leaked bolus
 A dose the pod delivered from three hours before an unexplained rise until now, which a leak since then could have swallowed. Insulin entered by hand (a pen, inhaled insulin) never ran through the cannula and is never a candidate dose. **Lost insulin** is taken off every candidate dose in proportion to what it delivered: a leak loses the same share of everything that runs through it, so no dose is emptied before the next is touched. Insulin that has shown less than 5 % of its effect is no candidate: nothing has been observed about it yet, and booking it would cancel a correction just given.
 
 **Portion**:
-The part of **candidate doses** or of a **lost insulin** entry at one delivery time. A bolus is one portion; a lasting dose (basal, temp basal) is cut into **slices**. Each portion of an entry is subtracted as one negative bolus at its own time, so an entry can have dozens of portions; the screens sum them per half hour on the clock.
+The part of **candidate doses** or of a **lost insulin** entry at one delivery time. A bolus is one portion; a lasting dose (basal, temp basal) is cut into **slices**. Each portion of an entry is subtracted as one negative bolus at its own time, so an entry can have dozens of portions; the screens sum them per half hour on the clock, and the insulin delivery chart shows a whole entry as one point at the start of the leak.
 
 **Slice**:
 A five-minute piece of a lasting dose, dated at its start, cut so that each part of a basal or temp basal can be judged and booked at the time it was delivered. Slices are anchored at the dose's own start; only where a window begins inside a slice is that slice cut short and dated at the window's start.
