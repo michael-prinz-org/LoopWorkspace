@@ -40,4 +40,4 @@ Commit or push only when the user asks.
 
 ## Building and testing
 
-There is no local build: the only machine is Windows, with no Xcode or Swift toolchain. Do not run `xcodebuild` or `swift`. The app builds and its tests run only on GitHub Actions in LoopWorkspace: `build_loop.yml` builds, `test_loop.yml` runs LoopTests, LoopKitTests and OmniTests. Neither runs on push (both start by hand; `build_loop.yml` also runs on a weekly schedule), so after a change say that it is unbuilt and untested and which workflow would check it.
+There is no local build: the only machine is Windows, with no Xcode or Swift toolchain. Do not run `xcodebuild` or `swift`. The app builds and its tests run only on GitHub Actions in LoopWorkspace: `build_loop.yml` builds, `test_loop.yml` runs LoopTests, LoopKitTests and OmniTests. Neither runs on push (both start by hand), so after a change say that it is unbuilt and untested and which workflow would check it.
