@@ -1,6 +1,6 @@
 # Pod communication throttling takes priority
 
-Upstream Loop talks to the pod on every loop cycle, about every 5 minutes, which drains the pod battery and adds Bluetooth traffic. This fork limits non-urgent pod communication to a user-set pod communication interval (5 to 60 minutes), and this goal takes priority over every other change: a new feature or fix must not add pod communication outside the interval. The loop cycle itself still runs on every CGM reading, as a display-only cycle when no pod communication is due. Only urgent doses, which reduce insulin (a suspend, stopping a temp basal above scheduled basal), bypass the interval; a dose that can wait is sent once the interval has passed.
+Upstream Loop talks to the pod on every loop cycle, about every 5 minutes, which drains the pod battery and adds Bluetooth traffic. This fork limits non-urgent pod communication to a user-set pod communication interval (5 to 30 minutes), and this goal takes priority over every other change: a new feature or fix must not add pod communication outside the interval. The loop cycle itself still runs on every CGM reading, as a display-only cycle when no pod communication is due. Only urgent doses, which reduce insulin (a suspend, stopping a temp basal above scheduled basal), bypass the interval; a dose that can wait is sent once the interval has passed.
 
 ## Consequences
 

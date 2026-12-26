@@ -36,7 +36,7 @@ Limiting non-urgent **pod communication** to once per **pod communication interv
 _Avoid_: custom loop interval, reduced pod communication
 
 **Pod communication interval**:
-The user-set minimum time, 5 to 60 minutes, between two non-urgent **pod communications**.
+The user-set minimum time, 5 to 30 minutes, between two non-urgent **pod communications**.
 _Avoid_: loop interval, custom loop interval
 
 **Routine sync**:
